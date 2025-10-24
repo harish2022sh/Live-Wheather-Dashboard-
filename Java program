@@ -1,0 +1,49 @@
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Scanner;
+import org.json.JSONObject;
+
+public class WeatherDashboard {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Enter city name: ");
+        String city = scanner.nextLine();
+        scanner.close();
+
+        String apiKey = "YOUR_API_KEY"; // 🔑 Replace with your API key
+        String urlString = "https://api.openweathermap.org/data/2.5/weather?q=" 
+                           + city + "&appid=" + apiKey + "&units=metric";
+
+        try {
+            URL url = new URL(urlString);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+
+            BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+            String inputLine;
+            StringBuilder response = new StringBuilder();
+            while ((inputLine = in.readLine()) != null) {
+                response.append(inputLine);
+            }
+            in.close();
+
+            JSONObject data = new JSONObject(response.toString());
+
+            String cityName = data.getString("name");
+            String country = data.getJSONObject("sys").getString("country");
+            double temp = data.getJSONObject("main").getDouble("temp");
+            String weather = data.getJSONArray("weather").getJSONObject(0).getString("description");
+            int humidity = data.getJSONObject("main").getInt("humidity");
+            double windSpeed = data.getJSONObject("wind").getDouble("speed");
+
+            System.out.println("\nWeather in " + cityName + ", " + country + ":");
+            System.out.println("Temperature: " + temp + "°C");
+            System.out.println("Condition: " + weather);
+            System.out.println("Humidity: " + humidity + "%");
+            System.out.println("Wind Speed: " + windSpeed + " m/s");
+
+        } catch (Exception e) {
+            System.out.println("City not found or error fetching data.");
+        }
